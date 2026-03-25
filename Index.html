@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Online Panel — Data Collection Capabilities</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════ TOKENS ═══════════════════════ */
+:root {
+  --bg:           #F7F6F2;
+  --surface:      #FFFFFF;
+  --surface-2:    #F0EEE9;
+  --navy:         #0C1E45;
+  --navy-mid:     #1A3568;
+  --blue:         #1E4FA0;
+  --blue-light:   #EEF3FB;
+  --gold:         #A8782A;
+  --gold-light:   #F5EDD8;
+  --gold-bright:  #C9952E;
+  --border:       #DDE2EC;
+  --border-light: #ECEEF4;
+  --text:         #1C2333;
+  --text-2:       #4A566E;
+  --text-3:       #7A899B;
+  --white:        #FFFFFF;
+  --sh-sm:        0 1px 4px rgba(12,30,69,.06);
+  --sh-md:        0 4px 20px rgba(12,30,69,.09);
+  --sh-lg:        0 12px 48px rgba(12,30,69,.11);
+}
+
+/* ═══════════════════════ RESET ════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'Outfit',sans-serif;
+  background:var(--bg); color:var(--text);
+  overflow-x:hidden; line-height:1.6;
+  -webkit-text-size-adjust:100%;
+}
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:var(--border-light); }
+::-webkit-scrollbar-thumb { background:var(--navy); border-radius:4px; }
+
+/* ═══════════════════════ NAV ══════════════════════════ */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:300;
+  background:rgba(247,246,242,.97);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(16px);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 40px; height:60px;
+}
+.nav-brand { display:flex; align-items:center; gap:10px; }
+.nav-mark {
+  width:30px; height:30px; background:var(--navy);
+  border-radius:4px; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.nav-mark span {
+  font-family:'Cormorant Garamond',serif;
+  font-size:15px; font-weight:700; color:var(--gold-bright);
+}
+.nav-name { font-size:13px; font-weight:600; color:var(--navy); white-space:nowrap; }
+.nav-name em { color:var(--blue); font-style:normal; }
+
+/* Desktop links */
+.nav-links {
+  display:flex; align-items:center; gap:2px; list-style:none;
+}
+.nav-links a {
+  font-size:12px; font-weight:500; color:var(--text-2);
+  text-decoration:none; padding:6px 11px; border-radius:4px;
+  white-space:nowrap; transition:all .18s;
+}
+.nav-links a:hover { background:var(--blue-light); color:var(--navy); }
+.nav-links .cta { background:var(--navy); color:var(--white)!important; padding:6px 14px!important; }
+.nav-links .cta:hover { background:var(--navy-mid)!important; }
+
+/* Hamburger */
+.hamburger {
+  display:none; flex-direction:column; gap:5px;
+  background:none; border:none; cursor:pointer; padding:4px;
+}
+.hamburger span {
+  display:block; width:22px; height:2px;
+  background:var(--navy); border-radius:2px; transition:all .3s;
+}
+.hamburger.open span:nth-child(1) { transform:rotate(45deg) translate(5px,5px); }
+.hamburger.open span:nth-child(2) { opacity:0; }
+.hamburger.open span:nth-child(3) { transform:rotate(-45deg) translate(5px,-5px); }
+
+/* Mobile drawer */
+.mobile-nav {
+  display:none; position:fixed; top:60px; left:0; right:0;
+  background:var(--white); border-bottom:1px solid var(--border);
+  z-index:250; padding:12px 0;
+  box-shadow:var(--sh-md);
+}
+.mobile-nav.open { display:block; }
+.mobile-nav a {
+  display:block; padding:12px 24px;
+  font-size:14px; font-weight:500; color:var(--text-2);
+  text-decoration:none; border-bottom:1px solid var(--border-light);
+  transition:background .15s;
+}
+.mobile-nav a:last-child { border-bottom:none; }
+.mobile-nav a:hover { background:var(--blue-light); color:var(--navy); }
+
+/* ═══════════════════════ HERO ═════════════════════════ */
+.hero {
+  min-height:100vh; background:var(--white);
+  display:flex; align-items:center;
+  padding:90px 40px 60px; position:relative; overflow:hidden;
+}
+.hero::before {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:repeating-linear-gradient(
+    -45deg, transparent, transparent 40px,
+    rgba(12,30,69,.012) 40px, rgba(12,30,69,.012) 41px
+  );
+}
+.hero-inner {
+  display:grid; grid-template-columns:1fr 400px;
+  gap:60px; align-items:center;
+  position:relative; z-index:1; width:100%; max-width:1280px;
+}
+.hero-tag {
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--blue-light); border:1px solid var(--border);
+  border-radius:100px; padding:5px 14px 5px 8px; margin-bottom:24px;
+}
+.hero-tag-dot { width:6px; height:6px; border-radius:50%; background:var(--blue); flex-shrink:0; }
+.hero-tag span { font-size:12px; font-weight:600; color:var(--blue); letter-spacing:.8px; text-transform:uppercase; }
+
+.hero h1 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(42px, 5.5vw, 72px);
+  font-weight:700; color:var(--navy);
+  line-height:1.07; margin-bottom:20px;
+}
+.hero h1 .hl {
+  color:var(--blue); position:relative; display:inline-block;
+}
+.hero h1 .hl::after {
+  content:''; position:absolute; bottom:-2px; left:0; right:0;
+  height:3px; background:var(--gold-bright); border-radius:2px;
+}
+.hero-desc {
+  font-size:15px; color:var(--text-2); line-height:1.75;
+  max-width:480px; margin-bottom:36px; font-weight:300;
+}
+/* KPI bar */
+.hero-kpis {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:1px; background:var(--border);
+  border:1px solid var(--border); border-radius:8px; overflow:hidden;
+}
+.kpi-block {
+  background:var(--white); padding:16px 18px; position:relative;
+}
+.kpi-block::before {
+  content:''; position:absolute; top:0; left:0; right:0;
+  height:2px; background:var(--navy);
+}
+.kpi-block .n {
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px; font-weight:700; color:var(--navy);
+  display:block; line-height:1; margin-bottom:3px;
+}
+.kpi-block .l { font-size:12px; color:var(--text-3); font-weight:500; }
+
+/* Hero right panel */
+.hero-panel {
+  background:var(--navy); border-radius:12px;
+  overflow:hidden; box-shadow:var(--sh-lg);
+}
+.hp-head {
+  padding:18px 22px; border-bottom:1px solid rgba(255,255,255,.08);
+  display:flex; align-items:center; gap:9px;
+}
+.hp-dot { width:7px; height:7px; border-radius:50%; background:var(--gold-bright); }
+.hp-head span { font-size:12px; font-weight:600; color:rgba(255,255,255,.4); letter-spacing:1px; text-transform:uppercase; }
+.hp-item {
+  display:flex; align-items:center; gap:12px;
+  padding:12px 22px; border-bottom:1px solid rgba(255,255,255,.05);
+  transition:background .18s;
+}
+.hp-item:last-child { border-bottom:none; }
+.hp-item:hover { background:rgba(255,255,255,.04); }
+.hp-ico {
+  width:32px; height:32px; border-radius:6px;
+  background:rgba(255,255,255,.06);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; flex-shrink:0;
+}
+.hp-t { font-size:14px; font-weight:500; color:rgba(255,255,255,.9); }
+.hp-s { font-size:12px; color:rgba(255,255,255,.38); margin-top:2px; }
+.hp-badge {
+  margin-left:auto; flex-shrink:0;
+  background:rgba(201,149,46,.18); border:1px solid rgba(201,149,46,.3);
+  border-radius:100px; padding:2px 9px;
+  font-size:10px; font-weight:600; color:var(--gold-bright);
+}
+
+/* ═══════════════════════ SECTIONS ═════════════════════ */
+.sec { padding:72px 40px; }
+.sec-alt   { background:var(--surface-2); }
+.sec-white { background:var(--white); }
+.sec-navy  { background:var(--navy); }
+
+.eyebrow {
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:12px; font-weight:600; color:var(--blue);
+  letter-spacing:1.2px; text-transform:uppercase; margin-bottom:10px;
+}
+.eyebrow::before { content:''; width:16px; height:2px; background:var(--gold-bright); }
+.eyebrow.light { color:rgba(201,149,46,.9); }
+
+.sec-title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(28px,3.5vw,40px); font-weight:700;
+  color:var(--navy); line-height:1.15; margin-bottom:10px;
+}
+.sec-title.w { color:var(--white); }
+.sec-sub { font-size:16px; color:var(--text-2); font-weight:300; max-width:620px; line-height:1.7; }
+.sec-sub.w { color:rgba(255,255,255,.5); }
+.rule { width:100%; height:1px; background:var(--border); margin:22px 0 0; }
+.rule.dark { background:rgba(255,255,255,.1); }
+.sec-head { margin-bottom:40px; }
+
+/* ═══════════════════════ INDIA PANEL ══════════════════ */
+.kpi-row {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:12px; margin-bottom:20px;
+}
+.kpi-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:8px; padding:20px 20px 18px;
+  position:relative; overflow:hidden;
+}
+.kpi-card::after {
+  content:''; position:absolute; left:0; top:0; bottom:0;
+  width:3px; background:var(--navy);
+}
+.kpi-card .n {
+  font-family:'Cormorant Garamond',serif;
+  font-size:32px; font-weight:700; color:var(--navy);
+  display:block; line-height:1; margin-bottom:5px;
+}
+.kpi-card .l { font-size:13px; color:var(--text-3); font-weight:500; }
+
+/* 3-column data grid */
+.demo3 {
+  display:grid; grid-template-columns:1fr 1fr 1.4fr; gap:14px;
+}
+.d-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:8px; overflow:hidden; box-shadow:var(--sh-sm);
+}
+.d-head {
+  padding:14px 18px; background:var(--navy);
+  border-bottom:2px solid var(--gold-bright);
+}
+.d-head h4 {
+  font-size:13px; font-weight:600; color:rgba(255,255,255,.95);
+  letter-spacing:.5px;
+}
+.d-body { padding:0; }
+
+/* Section sub-header inside card */
+.d-seg {
+  font-size:11px; font-weight:600; color:var(--blue);
+  letter-spacing:.8px; text-transform:uppercase;
+  padding:9px 18px 6px;
+  background:var(--blue-light);
+  border-top:1px solid var(--border-light);
+  border-bottom:1px solid var(--border-light);
+}
+.d-seg:first-child { border-top:none; }
+
+/* Data row — label + value pair */
+.dr {
+  display:flex; align-items:center;
+  justify-content:space-between;
+  padding:9px 18px;
+  border-bottom:1px solid var(--border-light);
+  gap:8px;
+}
+.dr:last-child { border-bottom:none; }
+.dr .dn { font-size:14px; color:var(--text-2); flex:1; min-width:0; line-height:1.4; }
+/* Value pair: Panel + Census side by side, fixed widths */
+.vpair {
+  display:flex; gap:0; flex-shrink:0;
+}
+.vp { width:56px; text-align:right; font-size:14px; font-weight:700; color:var(--navy); }
+.vm { width:56px; text-align:right; font-size:14px; color:var(--text-3); font-weight:400; }
+
+/* Column header row */
+.dr.col-hdr {
+  background:var(--blue-light);
+  padding:6px 18px; border-bottom:1px solid var(--border);
+}
+.dr.col-hdr .dn { font-size:11px; font-weight:600; color:var(--blue); letter-spacing:.7px; text-transform:uppercase; }
+.dr.col-hdr .vp { font-size:11px; font-weight:600; color:var(--blue); letter-spacing:.7px; text-transform:uppercase; }
+.dr.col-hdr .vm { font-size:11px; font-weight:600; color:var(--text-3); letter-spacing:.7px; text-transform:uppercase; }
+
+/* Single value (no census comparison) */
+.dr .dv { font-size:14px; font-weight:700; color:var(--navy); flex-shrink:0; }
+
+/* Regional distribution */
+.rg-grp { margin-bottom:2px; }
+.rg-h {
+  display:flex; align-items:center;
+  justify-content:space-between;
+  padding:8px 18px; background:var(--navy);
+  gap:8px;
+}
+.rg-h .rn {
+  font-size:12px; font-weight:700; color:rgba(255,255,255,.95);
+  letter-spacing:.5px; text-transform:uppercase; flex:1;
+}
+.rg-vals { display:flex; gap:0; flex-shrink:0; }
+.rg-vals .rv { width:56px; text-align:right; font-size:12px; font-weight:700; color:var(--gold-bright); }
+.rg-vals .rm { width:56px; text-align:right; font-size:12px; color:rgba(255,255,255,.4); }
+
+.rg-r {
+  display:flex; align-items:center;
+  justify-content:space-between;
+  padding:8px 18px 8px 28px;
+  border-bottom:1px solid var(--border-light);
+  gap:8px;
+}
+.rg-r:last-child { border-bottom:none; }
+.rg-r .rn { font-size:13px; color:var(--text-2); flex:1; }
+.rg-r .rv { width:56px; text-align:right; font-size:13px; font-weight:600; color:var(--navy); }
+.rg-r .rm { width:56px; text-align:right; font-size:13px; color:var(--text-3); }
+
+/* Column labels for regional */
+.col-lbl {
+  display:flex; justify-content:flex-end; gap:0;
+  padding:6px 18px; background:var(--blue-light);
+  border-bottom:1px solid var(--border-light);
+}
+.col-lbl span {
+  width:56px; text-align:right;
+  font-size:11px; font-weight:600; color:var(--blue);
+  letter-spacing:.7px; text-transform:uppercase;
+}
+
+/* ═══════════════════════ PROFILING ════════════════════ */
+.grid6 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.ab {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:8px; padding:24px;
+  box-shadow:var(--sh-sm); transition:box-shadow .2s, transform .2s;
+}
+.ab:hover { box-shadow:var(--sh-md); transform:translateY(-2px); }
+.ab-icon {
+  width:36px; height:36px; border-radius:7px;
+  background:var(--blue-light);
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; margin-bottom:12px;
+}
+.ab h4 { font-size:15px; font-weight:600; color:var(--navy); margin-bottom:4px; }
+.ab p { font-size:13px; color:var(--text-3); margin-bottom:14px; line-height:1.55; }
+.tags { display:flex; flex-wrap:wrap; gap:6px; }
+.tag {
+  background:var(--bg); border:1px solid var(--border);
+  border-radius:4px; padding:5px 11px;
+  font-size:12px; color:var(--text-2); font-weight:500;
+  transition:all .16s; cursor:default;
+}
+.tag:hover { background:var(--navy); color:var(--white); border-color:var(--navy); }
+.tag.acc { background:var(--gold-light); border-color:rgba(168,120,42,.3); color:var(--gold); }
+
+/* ═══════════════════════ LIFESTYLE ════════════════════ */
+.ls5 { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+.lb {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:8px; overflow:hidden;
+  box-shadow:var(--sh-sm); transition:box-shadow .2s, transform .2s;
+}
+.lb:hover { box-shadow:var(--sh-md); transform:translateY(-3px); }
+.lb-h {
+  padding:16px 16px 13px;
+  border-bottom:2px solid var(--gold-bright);
+  background:var(--navy);
+}
+.lb-ico { font-size:20px; margin-bottom:8px; display:block; }
+.lb-h h4 { font-size:15px; font-weight:600; color:var(--white); }
+.lb-body { padding:6px 0 4px; }
+.li-sub {
+  font-size:11px; font-weight:600; color:var(--blue);
+  letter-spacing:.7px; text-transform:uppercase;
+  padding:8px 14px 4px;
+}
+.li-item {
+  display:flex; align-items:flex-start; gap:8px;
+  padding:7px 14px; font-size:13px; color:var(--text-2);
+  border-bottom:1px solid var(--border-light); line-height:1.45;
+}
+.li-item:last-child { border-bottom:none; }
+.li-dot {
+  width:4px; height:4px; border-radius:50%;
+  background:var(--gold-bright); flex-shrink:0; margin-top:5px;
+}
+
+/* ═══════════════════════ HEALTHCARE ═══════════════════ */
+.hc3 { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:16px; }
+.hc-main {
+  background:var(--navy); border-radius:8px;
+  padding:28px; box-shadow:var(--sh-lg);
+}
+.hc-badge {
+  display:inline-block;
+  background:rgba(201,149,46,.2); border:1px solid rgba(201,149,46,.3);
+  border-radius:100px; padding:3px 12px;
+  font-size:10px; font-weight:600; color:var(--gold-bright);
+  letter-spacing:.8px; text-transform:uppercase; margin-bottom:12px;
+}
+.hc-main h4 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px; font-weight:700; color:var(--white); margin-bottom:6px;
+}
+.hc-main p { font-size:13px; color:rgba(255,255,255,.5); margin-bottom:20px; line-height:1.7; }
+.c-pills { display:flex; flex-wrap:wrap; gap:6px; }
+.cpill {
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+  border-radius:4px; padding:5px 10px;
+  font-size:12px; color:rgba(255,255,255,.75);
+  transition:all .16s; cursor:default;
+}
+.cpill:hover { background:rgba(201,149,46,.15); border-color:rgba(201,149,46,.4); color:var(--gold-bright); }
+.cpill.more { color:var(--gold-bright); border-color:rgba(201,149,46,.3); background:rgba(201,149,46,.08); }
+
+.hc-side {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:8px; overflow:hidden; box-shadow:var(--sh-sm);
+}
+.hc-seg { padding:20px 22px; border-bottom:1px solid var(--border-light); }
+.hc-seg:last-child { border-bottom:none; }
+.hc-seg-lbl {
+  font-size:11px; font-weight:600; color:var(--blue);
+  letter-spacing:.8px; text-transform:uppercase;
+  margin-bottom:12px; display:flex; align-items:center; gap:6px;
+}
+.hc-seg-lbl::before { content:''; width:10px; height:2px; background:var(--gold-bright); }
+.h-it {
+  display:flex; align-items:flex-start; gap:8px;
+  padding:7px 0; border-bottom:1px solid var(--border-light);
+  font-size:13px; color:var(--text-2); line-height:1.45;
+}
+.h-it:last-child { border-bottom:none; }
+.h-it::before { content:'›'; color:var(--gold-bright); font-weight:700; flex-shrink:0; font-size:16px; line-height:1.2; }
+
+/* ═══════════════════════ B2B ═══════════════════════════ */
+.b2b4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.bc {
+  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09);
+  border-radius:8px; overflow:hidden; transition:background .2s;
+}
+.bc:hover { background:rgba(255,255,255,.08); }
+.bc-h {
+  padding:14px 18px; border-bottom:1px solid rgba(255,255,255,.08);
+  display:flex; align-items:center; gap:9px;
+}
+.bc-line { width:3px; height:16px; background:var(--gold-bright); border-radius:2px; flex-shrink:0; }
+.bc-h h4 { font-size:15px; font-weight:600; color:rgba(255,255,255,.95); }
+.bc-body { padding:8px 0 12px; }
+.bi {
+  display:flex; align-items:flex-start; gap:9px;
+  padding:7px 18px; font-size:13px; color:rgba(255,255,255,.65);
+  border-bottom:1px solid rgba(255,255,255,.04); line-height:1.5;
+}
+.bi:last-child { border-bottom:none; }
+.bdot { width:3px; height:3px; border-radius:50%; background:var(--gold-bright); flex-shrink:0; margin-top:6px; }
+.bi.more { color:var(--gold-bright); font-style:italic; font-size:12px; }
+.bi.more .bdot { display:none; }
+.dma-e { padding:10px 18px; border-bottom:1px solid rgba(255,255,255,.04); }
+.dma-e:last-child { border-bottom:none; }
+.dma-t { font-size:13px; font-weight:600; color:rgba(255,255,255,.9); margin-bottom:3px; }
+.dma-s { font-size:12px; color:rgba(255,255,255,.4); line-height:1.45; }
+
+/* ═══════════════════════ QUALITY ═══════════════════════ */
+.q-layout { display:grid; grid-template-columns:260px 1fr; gap:24px; align-items:start; }
+.q-side {
+  background:var(--navy); border-radius:8px;
+  overflow:hidden; box-shadow:var(--sh-lg);
+  position:sticky; top:72px;
+}
+.q-side-h { padding:20px 22px; border-bottom:1px solid rgba(255,255,255,.08); }
+.q-side-h .t { font-size:15px; font-weight:600; color:var(--white); margin-bottom:6px; }
+.q-side-h p { font-size:13px; color:rgba(255,255,255,.45); line-height:1.6; }
+.q-stages { padding:4px 0 12px; }
+.q-st {
+  display:flex; align-items:center; gap:12px;
+  padding:12px 22px; border-bottom:1px solid rgba(255,255,255,.05);
+  transition:background .16s; cursor:default;
+}
+.q-st:last-child { border-bottom:none; }
+.q-st:hover { background:rgba(255,255,255,.04); }
+.q-num {
+  width:28px; height:28px; border-radius:50%;
+  border:1.5px solid var(--gold-bright);
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700; color:var(--gold-bright); flex-shrink:0;
+}
+.q-sn { font-size:14px; font-weight:500; color:rgba(255,255,255,.82); }
+
+.q-cards { display:flex; flex-direction:column; gap:14px; }
+.qc {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:8px; padding:26px 30px;
+  box-shadow:var(--sh-sm); transition:box-shadow .2s;
+}
+.qc:hover { box-shadow:var(--sh-md); }
+.qc-top { display:flex; align-items:flex-start; gap:16px; margin-bottom:18px; }
+.q-badge {
+  width:40px; height:40px; border-radius:8px; background:var(--navy);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px; font-weight:700; color:var(--gold-bright); flex-shrink:0;
+}
+.qc-txt h4 { font-size:16px; font-weight:600; color:var(--navy); margin-bottom:6px; }
+.qc-txt p { font-size:14px; color:var(--text-2); line-height:1.7; }
+.q-checks {
+  display:grid; grid-template-columns:1fr 1fr; gap:8px;
+  padding-top:16px; border-top:1px solid var(--border-light);
+}
+.qch { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-2); }
+.qch-ico {
+  width:18px; height:18px; border-radius:4px;
+  background:var(--blue-light); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; font-size:9px; color:var(--blue); font-weight:700;
+}
+
+/* ═══════════════════════ SUMMARY ═══════════════════════ */
+.sum3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.sc {
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+  border-radius:8px; padding:22px;
+  transition:background .2s, transform .2s;
+}
+.sc:hover { background:rgba(255,255,255,.09); transform:translateY(-2px); }
+.sc-n {
+  font-family:'Cormorant Garamond',serif;
+  font-size:12px; font-weight:700; color:var(--gold-bright);
+  letter-spacing:1.5px; text-transform:uppercase;
+  margin-bottom:10px; display:flex; align-items:center; gap:6px;
+}
+.sc-n::before { content:''; width:14px; height:1.5px; background:var(--gold-bright); }
+.sc h5 { font-size:15px; font-weight:600; color:rgba(255,255,255,.92); margin-bottom:8px; }
+.sc p { font-size:13px; color:rgba(255,255,255,.48); line-height:1.7; }
+
+/* ═══════════════════════ FOOTER ════════════════════════ */
+footer {
+  background:var(--navy); padding:24px 40px;
+  display:flex; justify-content:space-between; align-items:center;
+  flex-wrap:wrap; gap:12px;
+  border-top:1px solid rgba(255,255,255,.08);
+}
+.ft-b { display:flex; align-items:center; gap:10px; }
+.ft-m {
+  width:26px; height:26px; background:rgba(255,255,255,.08);
+  border-radius:4px; display:flex; align-items:center; justify-content:center;
+}
+.ft-m span { font-family:'Cormorant Garamond',serif; font-size:13px; font-weight:700; color:var(--gold-bright); }
+.ft-n { font-size:13px; font-weight:500; color:rgba(255,255,255,.6); }
+.ft-r { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.ft-r span { font-size:12px; color:rgba(255,255,255,.35); }
+.ft-sep { width:1px; height:12px; background:rgba(255,255,255,.15); }
+
+/* ═══════════════════════ ANIMATIONS ════════════════════ */
+.reveal { opacity:0; transform:translateY(20px); transition:opacity .55s ease, transform .55s ease; }
+.reveal.in { opacity:1; transform:none; }
+.d1 { transition-delay:.1s; }
+.d2 { transition-delay:.2s; }
+
+/* ═══════════════════════════════════════════════════════
+   RESPONSIVE  —  1200 | 1024 | 768 | 480
+═══════════════════════════════════════════════════════ */
+
+/* ── 1200px: Large desktop refinement ── */
+@media (max-width:1200px) {
+  .ls5  { grid-template-columns:repeat(3,1fr); }
+  .b2b4 { grid-template-columns:repeat(2,1fr); }
+}
+
+/* ── 1024px: Tablet landscape ── */
+@media (max-width:1024px) {
+  nav            { padding:0 24px; }
+  .nav-links     { display:none; }
+  .hamburger     { display:flex; }
+
+  .hero          { padding:80px 24px 52px; }
+  .hero-inner    { grid-template-columns:1fr; gap:32px; }
+  .hero-panel    { max-width:520px; }
+  .hero-kpis     { grid-template-columns:repeat(4,1fr); }
+
+  .sec           { padding:60px 24px; }
+  .sec-title     { font-size:30px; }
+  .sec-sub       { font-size:15px; }
+
+  .kpi-row       { grid-template-columns:repeat(4,1fr); }
+  .demo3         { grid-template-columns:1fr 1fr; }
+  .demo3 > .d-card:last-child { grid-column:1 / -1; }
+
+  .grid6         { grid-template-columns:repeat(3,1fr); }
+  .ls5           { grid-template-columns:repeat(3,1fr); }
+
+  .hc3           { grid-template-columns:1fr 1fr; }
+  .hc3 > .hc-main { grid-column:1 / -1; }
+
+  .b2b4          { grid-template-columns:repeat(2,1fr); }
+
+  .q-layout      { grid-template-columns:1fr; }
+  .q-side        { position:static; }
+  .q-checks      { grid-template-columns:repeat(3,1fr); }
+
+  .sum3          { grid-template-columns:repeat(3,1fr); }
+  footer         { padding:20px 24px; }
+}
+
+/* ── 768px: Tablet portrait ── */
+@media (max-width:768px) {
+  nav            { padding:0 20px; }
+  .nav-name      { font-size:12px; }
+
+  .hero          { padding:80px 20px 48px; }
+  .hero h1       { font-size:40px; }
+  .hero-desc     { font-size:15px; }
+  .hero-kpis     { grid-template-columns:repeat(2,1fr); }
+  .kpi-block .n  { font-size:24px; }
+  .kpi-block .l  { font-size:12px; }
+
+  .sec           { padding:52px 20px; }
+  .sec-title     { font-size:28px; }
+  .sec-sub       { font-size:15px; }
+
+  .kpi-row       { grid-template-columns:repeat(2,1fr); }
+  .kpi-card .n   { font-size:26px; }
+  .kpi-card .l   { font-size:12px; }
+
+  /* Data tables: single column stacked */
+  .demo3         { grid-template-columns:1fr; }
+  .demo3 > .d-card:last-child { grid-column:auto; }
+  /* Wider value columns for readability */
+  .vp, .vm       { width:54px; font-size:14px; }
+  .dr .dn        { font-size:14px; }
+  .rg-vals .rv,
+  .rg-vals .rm   { width:54px; font-size:13px; }
+  .col-lbl span  { width:54px; font-size:11px; }
+  .rg-r .rn      { font-size:13px; }
+  .rg-r .rv,
+  .rg-r .rm      { width:54px; font-size:13px; }
+
+  .grid6         { grid-template-columns:1fr 1fr; }
+  .ls5           { grid-template-columns:repeat(2,1fr); }
+  .hc3           { grid-template-columns:1fr; }
+
+  .b2b4          { grid-template-columns:repeat(2,1fr); }
+  .bc-h h4       { font-size:14px; }
+  .bi            { font-size:13px; }
+
+  .q-checks      { grid-template-columns:1fr 1fr; }
+  .qc-txt h4     { font-size:15px; }
+  .qc-txt p      { font-size:13px; }
+  .qch           { font-size:13px; }
+
+  .sum3          { grid-template-columns:1fr 1fr; }
+  .sc h5         { font-size:14px; }
+  .sc p          { font-size:13px; }
+
+  footer         { padding:20px; }
+}
+
+/* ── 480px: Mobile ── */
+@media (max-width:480px) {
+  nav            { padding:0 16px; height:56px; }
+  .mobile-nav    { top:56px; }
+  .nav-name      { font-size:12px; }
+  .nav-mark      { width:26px; height:26px; }
+
+  .hero          { padding:76px 16px 40px; }
+  .hero h1       { font-size:34px; line-height:1.1; }
+  .hero-desc     { font-size:14px; }
+  .hero-tag span { font-size:10px; letter-spacing:.5px; }
+  .hero-kpis     { grid-template-columns:repeat(2,1fr); gap:1px; }
+  .kpi-block     { padding:14px 12px; }
+  .kpi-block .n  { font-size:22px; }
+  .kpi-block .l  { font-size:11px; }
+
+  .sec           { padding:44px 16px; }
+  .sec-title     { font-size:26px; }
+  .sec-sub       { font-size:14px; }
+
+  .kpi-row       { grid-template-columns:1fr 1fr; gap:10px; }
+  .kpi-card      { padding:16px; }
+  .kpi-card .n   { font-size:24px; }
+  .kpi-card .l   { font-size:12px; }
+
+  /* Data tables on mobile — compact but readable */
+  .demo3         { grid-template-columns:1fr; }
+  .dr            { padding:8px 14px; }
+  .dr .dn        { font-size:13px; }
+  .vp, .vm       { width:48px; font-size:13px; }
+  .dr.col-hdr .dn,
+  .dr.col-hdr .vp,
+  .dr.col-hdr .vm { font-size:10px; }
+  .d-seg         { font-size:11px; padding:8px 14px 5px; }
+  .rg-vals .rv,
+  .rg-vals .rm   { width:48px; font-size:12px; }
+  .col-lbl span  { width:48px; font-size:10px; }
+  .rg-h          { padding:7px 14px; }
+  .rg-h .rn      { font-size:11px; }
+  .rg-r          { padding:7px 14px 7px 22px; }
+  .rg-r .rn      { font-size:12px; }
+  .rg-r .rv,
+  .rg-r .rm      { width:48px; font-size:12px; }
+
+  .grid6         { grid-template-columns:1fr; }
+  .ab            { padding:20px; }
+  .ab h4         { font-size:14px; }
+  .ab p          { font-size:12px; }
+  .tag           { font-size:12px; padding:4px 9px; }
+
+  .ls5           { grid-template-columns:1fr; }
+  .lb-h h4       { font-size:14px; }
+  .li-item       { font-size:13px; padding:6px 14px; }
+
+  .hc3           { grid-template-columns:1fr; }
+  .hc-main       { padding:22px; }
+  .hc-main h4    { font-size:18px; }
+  .cpill         { font-size:12px; padding:5px 9px; }
+  .hc-seg        { padding:16px 18px; }
+  .h-it          { font-size:13px; }
+
+  .b2b4          { grid-template-columns:1fr; }
+  .bc-h          { padding:13px 16px; }
+  .bc-h h4       { font-size:14px; }
+  .bi            { font-size:13px; padding:6px 16px; }
+  .dma-t         { font-size:13px; }
+  .dma-s         { font-size:12px; }
+
+  .q-layout      { gap:16px; }
+  .q-side-h .t   { font-size:14px; }
+  .q-side-h p    { font-size:12px; }
+  .q-sn          { font-size:13px; }
+  .q-checks      { grid-template-columns:1fr; gap:6px; }
+  .qc            { padding:20px; }
+  .qc-txt h4     { font-size:15px; }
+  .qc-txt p      { font-size:13px; }
+  .qch           { font-size:13px; }
+
+  .sum3          { grid-template-columns:1fr; }
+  .sc            { padding:18px; }
+  .sc h5         { font-size:14px; }
+  .sc p          { font-size:13px; }
+
+  footer         { flex-direction:column; align-items:flex-start; padding:20px 16px; gap:10px; }
+  .ft-r          { gap:12px; }
+  .ft-n          { font-size:13px; }
+  .ft-r span     { font-size:12px; }
+
+  .mobile-nav a  { font-size:15px; padding:14px 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-mark"><span>P</span></div>
+    <div class="nav-name">Online Panel <em>Capabilities</em></div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#india">India Panel</a></li>
+    <li><a href="#profiling">Profiling</a></li>
+    <li><a href="#lifestyle">Lifestyle</a></li>
+    <li><a href="#healthcare">Healthcare</a></li>
+    <li><a href="#b2b">B2B</a></li>
+    <li><a href="#quality">Quality</a></li>
+    <li><a href="#summary" class="cta">Summary</a></li>
+  </ul>
+  <button class="hamburger" id="hbg" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile nav drawer -->
+<div class="mobile-nav" id="mnav">
+  <a href="#india"      onclick="closeNav()">India Panel</a>
+  <a href="#profiling"  onclick="closeNav()">Personal &amp; Household Profiling</a>
+  <a href="#lifestyle"  onclick="closeNav()">Lifestyle &amp; Entertainment</a>
+  <a href="#healthcare" onclick="closeNav()">Healthcare</a>
+  <a href="#b2b"        onclick="closeNav()">B2B Panel</a>
+  <a href="#quality"    onclick="closeNav()">Data Quality</a>
+  <a href="#summary"    onclick="closeNav()">Summary</a>
+</div>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-inner">
+    <!-- Left content -->
+    <div class="reveal">
+      <div class="hero-tag">
+        <span class="hero-tag-dot"></span>
+        <span>Online Panel · Data Collection Capabilities</span>
+      </div>
+      <h1>Reach the <span class="hl">Right</span><br>Respondent,<br>Every Time.</h1>
+      <p class="hero-desc">1,600,000+ verified panelists across India — profiled by demographics, lifestyle, healthcare, employment and purchasing behaviour. Quality-checked at every stage of the research lifecycle.</p>
+      <div class="hero-kpis">
+        <div class="kpi-block"><span class="n">1.6M+</span><span class="l">Verified Panelists</span></div>
+        <div class="kpi-block"><span class="n">28</span><span class="l">States &amp; UTs</span></div>
+        <div class="kpi-block"><span class="n">47%</span><span class="l">Internet Penetration</span></div>
+        <div class="kpi-block"><span class="n">100%</span><span class="l">Quality Assured</span></div>
+      </div>
+    </div>
+    <!-- Right panel -->
+    <div class="reveal d2">
+      <div class="hero-panel">
+        <div class="hp-head"><div class="hp-dot"></div><span>Panel Coverage</span></div>
+        <div class="hp-item">
+          <div class="hp-ico">👤</div>
+          <div><div class="hp-t">Consumer Panel</div><div class="hp-s">Demographics · Lifestyle · Healthcare</div></div>
+          <div class="hp-badge">Active</div>
+        </div>
+        <div class="hp-item">
+          <div class="hp-ico">💼</div>
+          <div><div class="hp-t">B2B Panel</div><div class="hp-s">ITDMs · HRDMs · Finance DMs</div></div>
+          <div class="hp-badge">Active</div>
+        </div>
+        <div class="hp-item">
+          <div class="hp-ico">🏠</div>
+          <div><div class="hp-t">Household Profiling</div><div class="hp-s">Income · Pets · Cars · Finance</div></div>
+          <div class="hp-badge">Active</div>
+        </div>
+        <div class="hp-item">
+          <div class="hp-ico">🏥</div>
+          <div><div class="hp-t">Healthcare Panel</div><div class="hp-s">140+ Medical Conditions</div></div>
+          <div class="hp-badge">Active</div>
+        </div>
+        <div class="hp-item">
+          <div class="hp-ico">🛡️</div>
+          <div><div class="hp-t">Quality Assurance</div><div class="hp-s">AI-assisted · Multi-layer Checks</div></div>
+          <div class="hp-badge">Active</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ INDIA PANEL OVERVIEW ══ -->
+<section id="india" class="sec sec-alt">
+  <div class="sec-head reveal">
+    <div class="eyebrow">India Panel Overview</div>
+    <h2 class="sec-title">Pan-India Reach, Precisely Profiled</h2>
+    <p class="sec-sub">A verified, survey-ready panelist base spanning every geography, income band and demographic group</p>
+    <div class="rule"></div>
+  </div>
+
+  <!-- 4 KPI cards -->
+  <div class="kpi-row reveal d1">
+    <div class="kpi-card"><span class="n">1,600,000+</span><span class="l">Total Verified Panelists</span></div>
+    <div class="kpi-card"><span class="n">47%</span><span class="l">India Internet Penetration</span></div>
+    <div class="kpi-card"><span class="n">28</span><span class="l">States &amp; Union Territories</span></div>
+    <div class="kpi-card"><span class="n">English</span><span class="l">Primary Survey Language</span></div>
+  </div>
+
+  <!-- 3-column data tables -->
+  <div class="demo3 reveal d2">
+
+    <!-- Col 1: Gender + Age -->
+    <div class="d-card">
+      <div class="d-head"><h4>Gender &amp; Age Distribution</h4></div>
+      <div class="d-body">
+        <!-- Gender -->
+        <div class="d-seg">Gender</div>
+        <div class="dr col-hdr">
+          <span class="dn">Group</span>
+          <div class="vpair"><span class="vp">Panel</span><span class="vm">Census</span></div>
+        </div>
+        <div class="dr"><span class="dn">Male</span><div class="vpair"><span class="vp">71%</span><span class="vm">52%</span></div></div>
+        <div class="dr"><span class="dn">Female</span><div class="vpair"><span class="vp">29%</span><span class="vm">48%</span></div></div>
+        <!-- Age -->
+        <div class="d-seg">Age Group</div>
+        <div class="dr col-hdr">
+          <span class="dn">Age</span>
+          <div class="vpair"><span class="vp">Panel</span><span class="vm">Census</span></div>
+        </div>
+        <div class="dr"><span class="dn">16 – 19 years</span><div class="vpair"><span class="vp">23%</span><span class="vm">15%</span></div></div>
+        <div class="dr"><span class="dn">20 – 29 years</span><div class="vpair"><span class="vp">52%</span><span class="vm">28%</span></div></div>
+        <div class="dr"><span class="dn">30 – 39 years</span><div class="vpair"><span class="vp">15%</span><span class="vm">21%</span></div></div>
+        <div class="dr"><span class="dn">40 – 49 years</span><div class="vpair"><span class="vp">7%</span><span class="vm">15%</span></div></div>
+        <div class="dr"><span class="dn">50+ years</span><div class="vpair"><span class="vp">3%</span><span class="vm">21%</span></div></div>
+      </div>
+    </div>
+
+    <!-- Col 2: Income + Education -->
+    <div class="d-card">
+      <div class="d-head"><h4>Income &amp; Education</h4></div>
+      <div class="d-body">
+        <!-- Income -->
+        <div class="d-seg">Annual Household Income</div>
+        <div class="dr col-hdr"><span class="dn">Income Band</span><span class="dv" style="font-size:11px;font-weight:600;color:var(--blue);letter-spacing:.7px;text-transform:uppercase">Panel %</span></div>
+        <div class="dr"><span class="dn">Less than Rs 30,000</span><span class="dv">26%</span></div>
+        <div class="dr"><span class="dn">Rs 30,000 – 99,999</span><span class="dv">17%</span></div>
+        <div class="dr"><span class="dn">Rs 1,00,000 – 2,99,999</span><span class="dv">21%</span></div>
+        <div class="dr"><span class="dn">Rs 3,00,000 – 9,99,999</span><span class="dv">23%</span></div>
+        <div class="dr"><span class="dn">Rs 10,00,000 – 15,99,999</span><span class="dv">7%</span></div>
+        <div class="dr"><span class="dn">Rs 16,00,000 – 29,99,999</span><span class="dv">4%</span></div>
+        <div class="dr"><span class="dn">Rs 30,00,000 or more</span><span class="dv">2%</span></div>
+        <!-- Education -->
+        <div class="d-seg">Education Level</div>
+        <div class="dr col-hdr"><span class="dn">Qualification</span><span class="dv" style="font-size:11px;font-weight:600;color:var(--blue);letter-spacing:.7px;text-transform:uppercase">Panel %</span></div>
+        <div class="dr"><span class="dn">Below 10th Standard</span><span class="dv">6%</span></div>
+        <div class="dr"><span class="dn">High School / Higher Secondary</span><span class="dv">20%</span></div>
+        <div class="dr"><span class="dn">Intermediate / Senior Secondary</span><span class="dv">11%</span></div>
+        <div class="dr"><span class="dn">Polytechnic / Diploma</span><span class="dv">6%</span></div>
+        <div class="dr"><span class="dn">Bachelors Degree</span><span class="dv">35%</span></div>
+        <div class="dr"><span class="dn">PG Diploma</span><span class="dv">3%</span></div>
+        <div class="dr"><span class="dn">Masters Degree</span><span class="dv">13%</span></div>
+        <div class="dr"><span class="dn">Doctoral Graduate</span><span class="dv">2%</span></div>
+        <div class="dr"><span class="dn">Other</span><span class="dv">4%</span></div>
+      </div>
+    </div>
+
+    <!-- Col 3: Regional Distribution -->
+    <div class="d-card">
+      <div class="d-head"><h4>Regional Distribution</h4></div>
+      <div class="d-body">
+        <div class="col-lbl"><span>Panel</span><span>Census</span></div>
+
+        <div class="rg-grp">
+          <div class="rg-h">
+            <span class="rn">Northern India</span>
+            <div class="rg-vals"><span class="rv">37%</span><span class="rm">39%</span></div>
+          </div>
+          <div class="rg-r"><span class="rn">Delhi</span><div class="rg-vals"><span class="rv">8%</span><span class="rm">2%</span></div></div>
+          <div class="rg-r"><span class="rn">Uttar Pradesh</span><div class="rg-vals"><span class="rv">10%</span><span class="rm">17%</span></div></div>
+          <div class="rg-r"><span class="rn">Rajasthan</span><div class="rg-vals"><span class="rv">5%</span><span class="rm">6%</span></div></div>
+          <div class="rg-r"><span class="rn">Haryana</span><div class="rg-vals"><span class="rv">3%</span><span class="rm">2%</span></div></div>
+          <div class="rg-r"><span class="rn">Punjab</span><div class="rg-vals"><span class="rv">2%</span><span class="rm">2%</span></div></div>
+          <div class="rg-r"><span class="rn">Madhya Pradesh</span><div class="rg-vals"><span class="rv">4%</span><span class="rm">6%</span></div></div>
+        </div>
+
+        <div class="rg-grp" style="margin-top:2px">
+          <div class="rg-h">
+            <span class="rn">Northeastern India</span>
+            <div class="rg-vals"><span class="rv">3%</span><span class="rm">4%</span></div>
+          </div>
+          <div class="rg-r"><span class="rn">Assam</span><div class="rg-vals"><span class="rv">2%</span><span class="rm">3%</span></div></div>
+        </div>
+
+        <div class="rg-grp" style="margin-top:2px">
+          <div class="rg-h">
+            <span class="rn">Eastern India</span>
+            <div class="rg-vals"><span class="rv">15%</span><span class="rm">22%</span></div>
+          </div>
+          <div class="rg-r"><span class="rn">West Bengal</span><div class="rg-vals"><span class="rv">7%</span><span class="rm">7%</span></div></div>
+          <div class="rg-r"><span class="rn">Bihar</span><div class="rg-vals"><span class="rv">4%</span><span class="rm">9%</span></div></div>
+          <div class="rg-r"><span class="rn">Jharkhand</span><div class="rg-vals"><span class="rv">2%</span><span class="rm">3%</span></div></div>
+          <div class="rg-r"><span class="rn">Odisha</span><div class="rg-vals"><span class="rv">2%</span><span class="rm">3%</span></div></div>
+        </div>
+
+        <div class="rg-grp" style="margin-top:2px">
+          <div class="rg-h">
+            <span class="rn">Western India</span>
+            <div class="rg-vals"><span class="rv">17%</span><span class="rm">14%</span></div>
+          </div>
+          <div class="rg-r"><span class="rn">Maharashtra</span><div class="rg-vals"><span class="rv">11%</span><span class="rm">9%</span></div></div>
+          <div class="rg-r"><span class="rn">Gujarat</span><div class="rg-vals"><span class="rv">5%</span><span class="rm">5%</span></div></div>
+        </div>
+
+        <div class="rg-grp" style="margin-top:2px">
+          <div class="rg-h">
+            <span class="rn">Southern India</span>
+            <div class="rg-vals"><span class="rv">28%</span><span class="rm">21%</span></div>
+          </div>
+          <div class="rg-r"><span class="rn">Andhra Pradesh</span><div class="rg-vals"><span class="rv">4%</span><span class="rm">4%</span></div></div>
+          <div class="rg-r"><span class="rn">Karnataka</span><div class="rg-vals"><span class="rv">5%</span><span class="rm">5%</span></div></div>
+          <div class="rg-r"><span class="rn">Kerala</span><div class="rg-vals"><span class="rv">7%</span><span class="rm">3%</span></div></div>
+          <div class="rg-r"><span class="rn">Tamil Nadu</span><div class="rg-vals"><span class="rv">7%</span><span class="rm">6%</span></div></div>
+          <div class="rg-r"><span class="rn">Telangana</span><div class="rg-vals"><span class="rv">5%</span><span class="rm">3%</span></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ PERSONAL & HOUSEHOLD PROFILING ══ -->
+<section id="profiling" class="sec sec-white">
+  <div class="sec-head reveal">
+    <div class="eyebrow">Panel Targeting Attributes</div>
+    <h2 class="sec-title">Personal &amp; Household Profiling</h2>
+    <p class="sec-sub">Every panelist profiled across demographics, household composition, employment, finance and lifestyle for precise, efficient targeting</p>
+    <div class="rule"></div>
+  </div>
+  <div class="grid6 reveal d1">
+    <div class="ab">
+      <div class="ab-icon">🧑</div>
+      <h4>Basic Demographics</h4>
+      <p>Core geography, identity &amp; socio-economic profiling</p>
+      <div class="tags">
+        <span class="tag">State / Province</span><span class="tag">City / Area</span>
+        <span class="tag">Gender</span><span class="tag">Age</span>
+        <span class="tag">Education Level</span><span class="tag">Household Income</span>
+        <span class="tag">Personal Income</span><span class="tag">Social Economic Class</span>
+        <span class="tag">Survey Language</span>
+      </div>
+    </div>
+    <div class="ab">
+      <div class="ab-icon">🏠</div>
+      <h4>Household</h4>
+      <p>Family structure and life-stage targeting</p>
+      <div class="tags">
+        <span class="tag">Marriage Status</span><span class="tag">Family Size</span>
+        <span class="tag">Number of Kids</span><span class="tag">Children's Age</span>
+        <span class="tag">Children's Gender</span>
+        <span class="tag acc">Expectant Mothers</span>
+      </div>
+    </div>
+    <div class="ab">
+      <div class="ab-icon">💼</div>
+      <h4>Employment</h4>
+      <p>Occupational profiling for B2C and B2B targeting</p>
+      <div class="tags">
+        <span class="tag">Employment Status</span><span class="tag">Division / Function</span>
+        <span class="tag">Industry Sector</span><span class="tag">Number of Employees</span>
+      </div>
+    </div>
+    <div class="ab">
+      <div class="ab-icon">💳</div>
+      <h4>Finance</h4>
+      <p>Financial product ownership and household decision authority</p>
+      <div class="tags">
+        <span class="tag">Credit Cards</span><span class="tag">Savings Accounts</span>
+        <span class="tag">Insurance Products</span><span class="tag">Investment Products</span>
+        <span class="tag">Household Decision Authority</span>
+        <span class="tag">Real Estate / Housing</span>
+        <span class="tag">Land Purchases</span>
+      </div>
+    </div>
+    <div class="ab">
+      <div class="ab-icon">🚗</div>
+      <h4>Car &amp; Mobility</h4>
+      <p>Vehicle ownership, brand and purchase behaviour</p>
+      <div class="tags">
+        <span class="tag">Driver's License</span><span class="tag">No. of Cars</span>
+        <span class="tag">Car Type</span><span class="tag">Car Brand</span>
+        <span class="tag">Year Purchased</span><span class="tag">New / Pre-owned</span>
+        <span class="tag">Purchase Decision Maker</span>
+      </div>
+    </div>
+    <div class="ab">
+      <div class="ab-icon">🐾</div>
+      <h4>Pets</h4>
+      <p>Household pet ownership for targeted research</p>
+      <div class="tags">
+        <span class="tag">Dog(s)</span><span class="tag">Cat(s)</span>
+        <span class="tag">Bird(s)</span><span class="tag">Fish</span>
+        <span class="tag">Horse</span><span class="tag">Reptiles</span>
+        <span class="tag">Other Pets</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LIFESTYLE & ENTERTAINMENT ══ -->
+<section id="lifestyle" class="sec sec-alt">
+  <div class="sec-head reveal">
+    <div class="eyebrow">Panel Targeting Attributes</div>
+    <h2 class="sec-title">Lifestyle &amp; Entertainment</h2>
+    <p class="sec-sub">Deep behavioural profiling across food, travel, gaming and personal habits for consumer and shopper research</p>
+    <div class="rule"></div>
+  </div>
+  <div class="ls5 reveal d1">
+    <div class="lb">
+      <div class="lb-h"><span class="lb-ico">🍽️</span><h4>Food &amp; Beverage</h4></div>
+      <div class="lb-body">
+        <div class="li-item"><span class="li-dot"></span>Coffee &amp; Tea consumers</div>
+        <div class="li-item"><span class="li-dot"></span>Beer drinkers</div>
+        <div class="li-item"><span class="li-dot"></span>Soft drink consumers</div>
+        <div class="li-item"><span class="li-dot"></span>Wine drinkers</div>
+        <div class="li-item"><span class="li-dot"></span>Spirits &amp; Liquors</div>
+        <div class="li-item"><span class="li-dot"></span>Fast food frequency</div>
+        <div class="li-item"><span class="li-dot"></span>Primary grocery shoppers</div>
+      </div>
+    </div>
+    <div class="lb">
+      <div class="lb-h"><span class="lb-ico">✈️</span><h4>Travel &amp; Mobility</h4></div>
+      <div class="lb-body">
+        <div class="li-sub">Travel (past 6 months)</div>
+        <div class="li-item"><span class="li-dot"></span>No. of business trips</div>
+        <div class="li-item"><span class="li-dot"></span>No. of leisure trips</div>
+        <div class="li-sub">Ride-sharing</div>
+        <div class="li-item"><span class="li-dot"></span>Ride-sharing apps used</div>
+        <div class="li-item"><span class="li-dot"></span>Frequency of use</div>
+      </div>
+    </div>
+    <div class="lb">
+      <div class="lb-h"><span class="lb-ico">🎮</span><h4>Gaming</h4></div>
+      <div class="lb-body">
+        <div class="li-sub">Platforms</div>
+        <div class="li-item"><span class="li-dot"></span>Nintendo</div>
+        <div class="li-item"><span class="li-dot"></span>PlayStation</div>
+        <div class="li-item"><span class="li-dot"></span>Xbox</div>
+        <div class="li-item"><span class="li-dot"></span>PC Games</div>
+        <div class="li-item"><span class="li-dot"></span>Smartphone Games</div>
+        <div class="li-item"><span class="li-dot"></span>VR System</div>
+        <div class="li-item"><span class="li-dot"></span>Tablet Gaming</div>
+        <div class="li-sub">Behaviour</div>
+        <div class="li-item"><span class="li-dot"></span>Frequency of games played</div>
+        <div class="li-item"><span class="li-dot"></span>Type of games</div>
+      </div>
+    </div>
+    <div class="lb">
+      <div class="lb-h"><span class="lb-ico">🚬</span><h4>Smoking</h4></div>
+      <div class="lb-body">
+        <div class="li-item"><span class="li-dot"></span>Smoking frequency</div>
+        <div class="li-item"><span class="li-dot"></span>Tobacco type</div>
+        <div class="li-item"><span class="li-dot"></span>Number of cigarettes</div>
+        <div class="li-item"><span class="li-dot"></span>Brand smoked</div>
+        <div class="li-item"><span class="li-dot"></span>HNB products (Japan)</div>
+      </div>
+    </div>
+    <div class="lb">
+      <div class="lb-h"><span class="lb-ico">🛒</span><h4>Household Decisions</h4></div>
+      <div class="lb-body">
+        <div class="li-sub">Decision Authority</div>
+        <div class="li-item"><span class="li-dot"></span>Groceries / Household goods</div>
+        <div class="li-item"><span class="li-dot"></span>Car purchases</div>
+        <div class="li-item"><span class="li-dot"></span>Financial services &amp; investments</div>
+        <div class="li-item"><span class="li-dot"></span>Real estate / housing</div>
+        <div class="li-item"><span class="li-dot"></span>Land purchases</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HEALTHCARE ══ -->
+<section id="healthcare" class="sec sec-white">
+  <div class="sec-head reveal">
+    <div class="eyebrow">Panel Targeting Attributes</div>
+    <h2 class="sec-title">Healthcare Profiling</h2>
+    <p class="sec-sub">Condition-level targeting across medical history, treatment status and specialist healthcare segments — enabling precise recruitment for health &amp; pharma research</p>
+    <div class="rule"></div>
+  </div>
+  <div class="hc3 reveal d1">
+    <!-- Main: Medical Conditions -->
+    <div class="hc-main">
+      <div class="hc-badge">Medical Conditions Panel</div>
+      <h4>Conditions — Ever Suffered From</h4>
+      <p>Panelists profiled by medical conditions for precise recruitment in health and pharmaceutical research studies</p>
+      <div class="c-pills">
+        <div class="cpill">Asthma</div>
+        <div class="cpill">Allergies</div>
+        <div class="cpill">Cancer</div>
+        <div class="cpill">Diabetes</div>
+        <div class="cpill">Dermatitis</div>
+        <div class="cpill">Insomnia</div>
+        <div class="cpill">Hepatitis</div>
+        <div class="cpill">Hypertension</div>
+        <div class="cpill">Migraine</div>
+        <div class="cpill">Osteoporosis</div>
+        <div class="cpill">Obesity</div>
+        <div class="cpill">Stroke</div>
+        <div class="cpill">Urinary Incontinence</div>
+        <div class="cpill more">And many more…</div>
+      </div>
+    </div>
+    <!-- Side 1: Glasses + HCP -->
+    <div class="hc-side">
+      <div class="hc-seg">
+        <div class="hc-seg-lbl">Glasses &amp; Contact Lenses</div>
+        <div class="h-it">Glasses wearers</div>
+        <div class="h-it">Contact lens wearers</div>
+      </div>
+      <div class="hc-seg">
+        <div class="hc-seg-lbl">Healthcare Professionals</div>
+        <div class="h-it">Physicians</div>
+        <div class="h-it">Nurses</div>
+        <div class="h-it">Pharmacists</div>
+        <div class="h-it">Medical service department</div>
+        <div class="h-it">Hospital — number of beds</div>
+      </div>
+    </div>
+    <!-- Side 2: Disease Panel -->
+    <div class="hc-side">
+      <div class="hc-seg">
+        <div class="hc-seg-lbl">Disease Panel — 140+ Conditions</div>
+        <div class="h-it">Medical condition — respondent &amp; family members</div>
+        <div class="h-it">Current or past history of diseases</div>
+        <div class="h-it">Treatment status (ongoing / completed)</div>
+        <div class="h-it">Surgical / operation history</div>
+        <div class="h-it">Intractable disease status</div>
+        <div class="h-it">Nursing care status of family members living together</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ B2B PANEL ══ -->
+<section id="b2b" class="sec sec-navy">
+  <div class="sec-head reveal">
+    <div class="eyebrow light">B2B Panel — Online</div>
+    <h2 class="sec-title w">Decision-Makers Across Every Industry</h2>
+    <p class="sec-sub w">Senior professionals profiled by job title, industry, function and decision-making authority — pre-qualified and survey-ready</p>
+    <div class="rule dark"></div>
+  </div>
+  <div class="b2b4 reveal d1">
+    <!-- Job Title -->
+    <div class="bc">
+      <div class="bc-h"><div class="bc-line"></div><h4>Job Title</h4></div>
+      <div class="bc-body">
+        <div class="bi"><span class="bdot"></span>Director / General Manager / Vice President</div>
+        <div class="bi"><span class="bdot"></span>Owner / Partner / Self Employed</div>
+        <div class="bi"><span class="bdot"></span>Manager</div>
+        <div class="bi"><span class="bdot"></span>Executive / Supervisor / Officer</div>
+        <div class="bi more">And more…</div>
+      </div>
+    </div>
+    <!-- Industry -->
+    <div class="bc">
+      <div class="bc-h"><div class="bc-line"></div><h4>Industry</h4></div>
+      <div class="bc-body">
+        <div class="bi"><span class="bdot"></span>Agriculture</div>
+        <div class="bi"><span class="bdot"></span>Construction</div>
+        <div class="bi"><span class="bdot"></span>Manufacturing</div>
+        <div class="bi"><span class="bdot"></span>Mining</div>
+        <div class="bi"><span class="bdot"></span>Publishing / Printing</div>
+        <div class="bi"><span class="bdot"></span>Transport / Logistics</div>
+        <div class="bi"><span class="bdot"></span>Travel / Hotels</div>
+        <div class="bi"><span class="bdot"></span>Wholesale</div>
+        <div class="bi"><span class="bdot"></span>Finance / Banking</div>
+        <div class="bi"><span class="bdot"></span>Services</div>
+        <div class="bi"><span class="bdot"></span>Medical</div>
+        <div class="bi"><span class="bdot"></span>Education</div>
+        <div class="bi more">And more…</div>
+      </div>
+    </div>
+    <!-- Division -->
+    <div class="bc">
+      <div class="bc-h"><div class="bc-line"></div><h4>Division / Function</h4></div>
+      <div class="bc-body">
+        <div class="bi"><span class="bdot"></span>Accounting / Finance</div>
+        <div class="bi"><span class="bdot"></span>Administrative / Clerical</div>
+        <div class="bi"><span class="bdot"></span>Human Resources</div>
+        <div class="bi"><span class="bdot"></span>Legal</div>
+        <div class="bi"><span class="bdot"></span>Marketing / Product</div>
+        <div class="bi"><span class="bdot"></span>Communications / PR / Advertising</div>
+        <div class="bi"><span class="bdot"></span>Manufacturing / Operations / Production</div>
+        <div class="bi"><span class="bdot"></span>Procurement</div>
+        <div class="bi"><span class="bdot"></span>Logistics / Distribution / Transportation</div>
+        <div class="bi"><span class="bdot"></span>Training / Education</div>
+        <div class="bi"><span class="bdot"></span>Building / Construction / Equipment</div>
+        <div class="bi more">And more…</div>
+      </div>
+    </div>
+    <!-- DMA -->
+    <div class="bc">
+      <div class="bc-h"><div class="bc-line"></div><h4>Decision Making Authority</h4></div>
+      <div class="bc-body">
+        <div class="dma-e">
+          <div class="dma-t">IT Decision Makers (ITDMs)</div>
+          <div class="dma-s">Computer Hardware &amp; Software</div>
+        </div>
+        <div class="dma-e">
+          <div class="dma-t">Print &amp; Publishing DMs</div>
+          <div class="dma-s">Printers &amp; printing decisions</div>
+        </div>
+        <div class="dma-e">
+          <div class="dma-t">Internet Service DMs</div>
+          <div class="dma-s">Internet Service Provider decisions</div>
+        </div>
+        <div class="dma-e">
+          <div class="dma-t">HR Decision Makers (HRDMs)</div>
+          <div class="dma-s">Recruitment &amp; Training</div>
+        </div>
+        <div class="dma-e">
+          <div class="dma-t">Finance Decision Makers</div>
+          <div class="dma-s">Auditing · Insurance · Accounting · Banking</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ DATA QUALITY ══ -->
+<section id="quality" class="sec sec-alt">
+  <div class="sec-head reveal">
+    <div class="eyebrow">Our Commitment to Data Quality</div>
+    <h2 class="sec-title">Quality Built In — Not Bolted On</h2>
+    <p class="sec-sub">Every panelist verified, monitored and continuously checked from sign-up to survey completion to payout</p>
+    <div class="rule"></div>
+  </div>
+  <div class="q-layout reveal d1">
+    <!-- Sidebar -->
+    <div class="q-side">
+      <div class="q-side-h">
+        <div class="t">Quality Lifecycle</div>
+        <p>Panelists are subject to multiple layers of checks at every stage of their membership</p>
+      </div>
+      <div class="q-stages">
+        <div class="q-st"><div class="q-num">1</div><span class="q-sn">Recruitment</span></div>
+        <div class="q-st"><div class="q-num">2</div><span class="q-sn">Registration</span></div>
+        <div class="q-st"><div class="q-num">3</div><span class="q-sn">On-going Participation</span></div>
+        <div class="q-st"><div class="q-num">4</div><span class="q-sn">Redemption</span></div>
+      </div>
+    </div>
+    <!-- Cards -->
+    <div class="q-cards">
+      <div class="qc">
+        <div class="qc-top">
+          <div class="q-badge">1</div>
+          <div class="qc-txt">
+            <h4>Automated Pre-screening</h4>
+            <p>All new recruits are screened before completing the sign-up form using cutting-edge bot-prevention technology, combined with IP address and geo-location verification checks applied at the point of entry.</p>
+          </div>
+        </div>
+        <div class="q-checks">
+          <div class="qch"><div class="qch-ico">✓</div>IP address &amp; device information</div>
+          <div class="qch"><div class="qch-ico">✓</div>Geo-location checks applied</div>
+          <div class="qch"><div class="qch-ico">✓</div>Bot-prevention at sign-up</div>
+          <div class="qch"><div class="qch-ico">✓</div>Pre-entry screening gate</div>
+        </div>
+      </div>
+      <div class="qc">
+        <div class="qc-top">
+          <div class="q-badge">2</div>
+          <div class="qc-txt">
+            <h4>Automated Intelligent Examination</h4>
+            <p>Before participating in any study, new recruits undergo forensic examination built on a state-of-the-art fraud prevention algorithm — crafted by in-house experts and bolstered by AI. Every piece of data submitted is independently verified.</p>
+          </div>
+        </div>
+        <div class="q-checks">
+          <div class="qch"><div class="qch-ico">✓</div>Name &amp; area of residence</div>
+          <div class="qch"><div class="qch-ico">✓</div>Mobile number validity confirmed</div>
+          <div class="qch"><div class="qch-ico">✓</div>Email address validation</div>
+          <div class="qch"><div class="qch-ico">✓</div>Mobile verification (select markets)</div>
+          <div class="qch"><div class="qch-ico">✓</div>AI fraud detection algorithm</div>
+          <div class="qch"><div class="qch-ico">✓</div>Device fingerprint cross-check</div>
+        </div>
+      </div>
+      <div class="qc">
+        <div class="qc-top">
+          <div class="q-badge">3</div>
+          <div class="qc-txt">
+            <h4>Survey Fraud &amp; Poor Quality Detection</h4>
+            <p>Panelist activity is examined each time they participate in a survey, and at numerous other stages throughout their panel membership, through various ongoing quality checks.</p>
+          </div>
+        </div>
+        <div class="q-checks">
+          <div class="qch"><div class="qch-ico">✓</div>Introductory surveys</div>
+          <div class="qch"><div class="qch-ico">✓</div>Regular qualitative checks</div>
+          <div class="qch"><div class="qch-ico">✓</div>Internal data collection review</div>
+          <div class="qch"><div class="qch-ico">✓</div>Regular demographic updates</div>
+          <div class="qch"><div class="qch-ico">✓</div>Ad hoc checks on client projects</div>
+          <div class="qch"><div class="qch-ico">✓</div>Panelist account security checks</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SUMMARY ══ -->
+<section id="summary" class="sec sec-navy">
+  <div class="sec-head reveal">
+    <div class="eyebrow light">Online Panel Capabilities — In Sum</div>
+    <h2 class="sec-title w">Everything You Need,<br>Verified and Ready.</h2>
+    <p class="sec-sub w">One panel. Consistent quality. Every study, every segment, every scale.</p>
+    <div class="rule dark"></div>
+  </div>
+  <div class="sum3 reveal d1">
+    <div class="sc">
+      <div class="sc-n">01</div>
+      <h5>1,600,000+ Verified Panelists</h5>
+      <p>Pan-India coverage from metros to Tier 3 cities — profiled, survey-ready and continuously quality-checked.</p>
+    </div>
+    <div class="sc">
+      <div class="sc-n">02</div>
+      <h5>B2B — Every Decision-Maker Level</h5>
+      <p>ITDMs, HRDMs, Finance DMs across 12+ industries — pre-qualified senior professionals, not generic respondents.</p>
+    </div>
+    <div class="sc">
+      <div class="sc-n">03</div>
+      <h5>Rich Consumer Profiling</h5>
+      <p>Gender, Age, Income, Education, Household, Pets, Cars, Finance and Lifestyle attributes for precise targeting.</p>
+    </div>
+    <div class="sc">
+      <div class="sc-n">04</div>
+      <h5>Healthcare &amp; Condition Targeting</h5>
+      <p>Medical condition profiling across 140+ diseases, HCP segments, treatment status and family medical history.</p>
+    </div>
+    <div class="sc">
+      <div class="sc-n">05</div>
+      <h5>Multi-layer Quality Control</h5>
+      <p>AI-assisted fraud prevention at Recruitment, Registration, On-going participation and Redemption — no shortcuts, ever.</p>
+    </div>
+    <div class="sc">
+      <div class="sc-n">06</div>
+      <h5>Our Verified Panel Network</h5>
+      <p>Consistent quality standard across every study, segment and scale — built on technology and expert oversight.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="ft-b">
+    <div class="ft-m"><span>P</span></div>
+    <span class="ft-n">Online Panel Capabilities</span>
+  </div>
+  <div class="ft-r">
+    <span>Confidential</span>
+    <div class="ft-sep"></div>
+    <span>Our Verified Panel Network</span>
+    <div class="ft-sep"></div>
+    <span>India</span>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.07 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+// Hero immediate
+document.querySelectorAll('.hero .reveal').forEach(el => el.classList.add('in'));
+
+// Hamburger menu
+const hbg  = document.getElementById('hbg');
+const mnav = document.getElementById('mnav');
+hbg.addEventListener('click', () => {
+  hbg.classList.toggle('open');
+  mnav.classList.toggle('open');
+});
+// Close nav on outside click
+document.addEventListener('click', e => {
+  if (!hbg.contains(e.target) && !mnav.contains(e.target)) {
+    hbg.classList.remove('open');
+    mnav.classList.remove('open');
+  }
+});
+function closeNav() {
+  hbg.classList.remove('open');
+  mnav.classList.remove('open');
+}
+</script>
+</body>
+</html>
